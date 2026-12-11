@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a3a">
+  <meta name="description" content="DIMA ONE — one secure account for the DIMA ecosystem.">
+  <title>DIMA ONE — One account. Every possibility.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="DIMA ONE home"><span class="brand-mark">D</span><span>DIMA<span class="brand-light">ONE</span></span></a>
+    <div class="top-note"><span class="status-dot"></span> One identity. Connected platforms.</div>
+    <a class="help-link" href="mailto:support@dimaone.com">Need help?</a>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DIMA IDENTITY</div>
+      <h1>Everything DIMA.<br><span>One account.</span></h1>
+      <p class="intro-copy">A simpler, safer way to access the platforms you use. Create your DIMA ONE account once and move seamlessly across the DIMA ecosystem.</p>
+      <div class="platforms">
+        <div class="platform-icon concord">C</div><div class="platform-icon groom">G</div><div class="platform-icon campus">D</div><div class="platform-icon ripple">R</div><div class="platform-icon more">+</div>
+        <span>One sign-in for your DIMA platforms</span>
+      </div>
+      <div class="trust-row"><span><i class="check">✓</i> Secure account</span><span><i class="check">✓</i> Email verification</span><span><i class="check">✓</i> One profile</span></div>
+    </section>
+    <section class="auth-card" aria-label="DIMA ONE account">
+      <div class="card-heading"><div><div class="mini-label">WELCOME TO DIMA ONE</div><h2 id="formTitle">Create your account</h2></div><div class="lock-icon">⌑</div></div>
+      <div class="tabs" role="tablist"><button class="tab active" id="signupTab" type="button">Create account</button><button class="tab" id="loginTab" type="button">Sign in</button></div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <form id="signupForm" class="auth-form">
+        <label>Full name<input name="fullName" autocomplete="name" placeholder="Enter your full name" required minlength="2"></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" required minlength="12"><small>Use at least 12 characters.</small></label>
+        <label class="checkline"><input name="terms" type="checkbox" required><span>I agree to the DIMA ONE <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span></label>
+        <button class="primary-btn" type="submit"><span>Create DIMA ONE account</span><b>→</b></button>
+      </form>
+      <form id="loginForm" class="auth-form" hidden>
+        <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label>
+        <button class="primary-btn" type="submit"><span>Sign in securely</span><b>→</b></button>
+        <button class="text-btn" type="button" id="forgotBtn">Forgot your password?</button>
+      </form>
+      <form id="otpForm" class="auth-form" hidden>
+        <div class="otp-intro"><div class="mail-icon">✉</div><h3>Check your inbox</h3><p>Enter the 6-digit verification code sent to <strong id="otpEmail"></strong>.</p></div>
+        <label>Verification code<input name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6" pattern="[0-9]{6}" required></label>
+        <button class="primary-btn" type="submit"><span>Verify email</span><b>→</b></button>
+        <button class="text-btn" type="button" id="resendBtn">Resend code</button>
+      </form>
+      <div class="card-footer"><span class="tiny-shield">♢</span> Your information is protected with secure authentication.</div>
+    </section>
+  </main>
+  <footer class="footer"><span>© <span id="year"></span> DIMA ONE</span><span>Part of the DIMA ecosystem</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></footer>
+  <script src="assets/config.js"></script><script src="assets/app.js"></script>
+</body></html>
