@@ -26,3 +26,14 @@ Never store plaintext passwords, OTPs, sessions or authorization codes. Hash pas
 
 ## Setup status
 The initial portal UI and D1 schema have been committed/created. The authentication Worker, Resend delivery, R2 activation and bucket, registered client applications, and end-to-end SSO testing are not yet complete. The visible forms must not be considered production authentication until the API is deployed and tested.
+
+ 
+## Authentication implementation update — 12 December 2026
+- Deployed Cloudflare Worker: `dima-one-auth` at `https://dima-one-auth.dvoltty.workers.dev`.
+- Bound the Worker to the existing `dima-one-identity` D1 database.
+- Installed private Worker secrets for OTP hashing and session-token hashing.
+- Registered ATLAS as OAuth client `atlas-web` with exact redirect URI `https://dvoltty.github.io/Atlas/`.
+- Implemented password hashing with PBKDF2, email-verification OTP challenge storage, hashed bearer sessions, OAuth authorization codes, PKCE S256 exchange, profile lookup and logout.
+- Updated the DIMA ONE frontend to retain the session token in same-origin session storage and return to connected apps after authentication.
+- Email sending is not yet active: the Worker requires a Resend sending API key and a verified sender address as Worker secrets/variables (`RESEND_API_KEY` and `EMAIL_FROM`). No Resend API keys or verified sending domains are currently present in the connected Resend account.
+- Do not consider public registration production-ready until the sending domain is verified, the secrets are configured, and end-to-end email verification is tested.
