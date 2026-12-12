@@ -118,4 +118,4 @@ async function route(request,env){
  }
  return json({error:"Not found."},404,headers);
 }
-export default {async fetch(request,env){const origin=request.headers.get("Origin")||"";try{return await route(request,env)}catch(e){return json({error:e.status?e.message:"Authentication service error. Please try again."},e.status||500,origin===ALLOWED_ORIGIN?cors(origin):{})}}};
+export default {async fetch(request,env){const origin=request.headers.get("Origin")||"";try{return await route(request,env)}catch(e){console.error("DIMA_ONE_AUTH_ERROR",{name:e?.name||"Error",message:String(e?.message||"Unknown error").slice(0,300),path:new URL(request.url).pathname});return json({error:e.status?e.message:"Authentication service error. Please try again."},e.status||500,origin===ALLOWED_ORIGIN?cors(origin):{})}}};
