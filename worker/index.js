@@ -39,8 +39,8 @@ async function audit(env,userId,event,clientId=null){await env.DB.prepare("INSER
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname,origin=request.headers.get("Origin")||"";
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"dima-one-auth",emailConfigured:!!(env.RESEND_API_KEY&&env.EMAIL_FROM)});
- if(origin!==ALLOWED_ORIGIN)return json({error:"Origin not allowed"},403);
- const headers=cors(origin);
+ if(origin!==ALLOWED_ORIGIN && !(request.method==="GET"&&path==="/api/me"&&!origin))return json({error:"Origin not allowed"},403);
+ const headers=origin===ALLOWED_ORIGIN?cors(origin):{};
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method==="POST"&&path==="/api/register"){
   const d=await readBody(request),name=String(d.fullName||"").trim(),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
