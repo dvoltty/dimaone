@@ -25,7 +25,14 @@ async function sendOtp(env,email,fullName,userId,purpose="verify_email"){
  await env.DB.prepare("INSERT INTO otp_challenges (id,user_id,email,purpose,otp_hash,expires_at,attempts,created_at) VALUES (?,?,?,?,?,?,0,?)").bind(id,userId,email,purpose,otpHash,expires,new Date().toISOString()).run();
  const name=String(fullName||"there").replace(/[<>]/g,"");
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.EMAIL_FROM,to:[email],subject:"Your DIMA ONE verification code",html:'<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#17264a"><h2>Verify your DIMA ONE account</h2><p>Hello '+name+',</p><p>Use this one-time code to verify your email address:</p><div style="font-size:32px;font-weight:700;letter-spacing:10px;padding:18px;background:#f1f4ff;border-radius:12px;text-align:center">'+digits+'</div><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p><p>DIMA ONE · One account. Every possibility.</p></div>'})});
- if(!response.ok){await env.DB.prepare("DELETE FROM otp_challenges WHERE id=?").bind(id).run();return {ok:false,emailError:true};}
+ if(!response.ok){
+  const providerError=await response.json().catch(()=>({}));
+  const providerMessage=String(providerError?.message||providerError?.error?.message||"").slice(0,180);
+  const testRecipientOnly=response.status===403&&/testing emails to your own email address|verify a domain/i.test(providerMessage);
+  console.error("DIMA_ONE_EMAIL_SEND_FAILED",{status:response.status,type:String(providerError?.name||providerError?.type||providerError?.error?.name||"provider_error").slice(0,80),message:providerMessage||"No provider message returned",testRecipientOnly});
+  await env.DB.prepare("DELETE FROM otp_challenges WHERE id=?").bind(id).run();
+  return {ok:false,emailError:true,testRecipientOnly};
+ }
  return {ok:true};
 }
 async function audit(env,userId,event,clientId=null){await env.DB.prepare("INSERT INTO audit_logs (id,user_id,event,client_id,created_at) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),userId,event,clientId,new Date().toISOString()).run()}
@@ -43,7 +50,7 @@ async function route(request,env){
   if(user?.email_verified_at)return json({error:"An account with this email already exists. Please sign in."},409,headers);
   if(!user){const pw=await passwordHash(password);user={id:crypto.randomUUID(),full_name:name,email};await env.DB.prepare("INSERT INTO users (id,email,password_hash,password_salt,full_name,display_name,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'active',?,?)").bind(user.id,email,pw.hash,pw.salt,name,name,new Date().toISOString(),new Date().toISOString()).run();}
   const sent=await sendOtp(env,email,name,user.id);
-  if(!sent.ok)return json({error:sent.missingEmailSetup?"Email delivery is not configured.":"We could not send the verification email. Please try again."},503,headers);
+  if(!sent.ok)return json({error:sent.missingEmailSetup?"Email delivery is not configured.":sent.testRecipientOnly?"The temporary Resend test sender can only deliver to the email address registered to your Resend account. Use that inbox for testing; public signups to other email addresses require a verified sending domain.":"DIMA ONE could not send the verification email. Please try again later. The email provider failure has been logged for diagnosis."},503,headers);
   return json({ok:true,message:"A 6-digit verification code has been sent to your email."},201,headers);
  }
  if(request.method==="POST"&&path==="/api/resend-otp"){
@@ -51,7 +58,7 @@ async function route(request,env){
   const d=await readBody(request),email=String(d.email||"").trim().toLowerCase(),user=await env.DB.prepare("SELECT id,full_name,email_verified_at FROM users WHERE email=?").bind(email).first();
   if(!user||user.email_verified_at)return json({error:"No pending email verification was found."},404,headers);
   const sent=await sendOtp(env,email,user.full_name,user.id);
-  if(!sent.ok)return json({error:"We could not send a new code. Please try again."},503,headers);
+  if(!sent.ok)return json({error:sent.testRecipientOnly?"The temporary Resend test sender can only deliver to the email address registered to your Resend account. Public signups to other email addresses require a verified sending domain.":"DIMA ONE could not send a new code. Please try again later."},503,headers);
   return json({ok:true,message:"A new verification code has been sent."},200,headers);
  }
  if(request.method==="POST"&&path==="/api/verify-email-otp"){
