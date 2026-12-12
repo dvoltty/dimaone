@@ -43,15 +43,19 @@ async function route(request,env){
  const headers=cors(origin);
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method==="POST"&&path==="/api/register"){
-  if(!env.RESEND_API_KEY||!env.EMAIL_FROM)return json({error:"Email verification is not configured yet. DIMA ONE needs a Resend sending API key and a verified sender address before registration can be completed."},503,headers);
   const d=await readBody(request),name=String(d.fullName||"").trim(),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
   if(name.length<2||name.length>100||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>180||password.length<12||password.length>128)return json({error:"Enter a valid name and email. Password must contain at least 12 characters."},400,headers);
-  let user=await env.DB.prepare("SELECT id,full_name,email,email_verified_at FROM users WHERE email=?").bind(email).first();
-  if(user?.email_verified_at)return json({error:"An account with this email already exists. Please sign in."},409,headers);
-  if(!user){const pw=await passwordHash(password);user={id:crypto.randomUUID(),full_name:name,email};await env.DB.prepare("INSERT INTO users (id,email,password_hash,password_salt,full_name,display_name,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'active',?,?)").bind(user.id,email,pw.hash,pw.salt,name,name,new Date().toISOString(),new Date().toISOString()).run();}
-  const sent=await sendOtp(env,email,name,user.id);
-  if(!sent.ok)return json({error:sent.missingEmailSetup?"Email delivery is not configured.":sent.testRecipientOnly?"The temporary Resend test sender can only deliver to the email address registered to your Resend account. Use that inbox for testing; public signups to other email addresses require a verified sending domain.":"DIMA ONE could not send the verification email. Please try again later. The email provider failure has been logged for diagnosis."},503,headers);
-  return json({ok:true,message:"A 6-digit verification code has been sent to your email."},201,headers);
+  let user=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
+  if(user){
+   if(user.email_verified_at)return json({error:"An account with this email already exists. Please sign in."},409,headers);
+   if(!(await verifyPassword(password,user)))return json({error:"An account with this email already exists. Please sign in with its existing password."},409,headers);
+  }else{
+   const pw=await passwordHash(password);user={id:crypto.randomUUID(),full_name:name,email};
+   await env.DB.prepare("INSERT INTO users (id,email,password_hash,password_salt,full_name,display_name,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'active',?,?)").bind(user.id,email,pw.hash,pw.salt,name,name,new Date().toISOString(),new Date().toISOString()).run();
+   user={...user,password_hash:pw.hash,password_salt:pw.salt,status:"active",email_verified_at:null};
+  }
+  const token=await makeSession(env,user.id);await audit(env,user.id,"auth.registered");
+  return json({ok:true,sessionToken:token,user:safeUser(user),message:"Your DIMA ONE beta account is ready. Email verification is temporarily disabled; your email address remains unverified."},201,headers);
  }
  if(request.method==="POST"&&path==="/api/resend-otp"){
   if(!env.RESEND_API_KEY||!env.EMAIL_FROM)return json({error:"Email verification is not configured yet."},503,headers);
@@ -79,7 +83,6 @@ async function route(request,env){
   const d=await readBody(request),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
   const user=await env.DB.prepare("SELECT * FROM users WHERE email=? AND status='active'").bind(email).first();
   if(!user||!(await verifyPassword(password,user)))return json({error:"Invalid email or password."},401,headers);
-  if(!user.email_verified_at)return json({error:"Please verify your email address before signing in. Use the resend verification option on DIMA ONE."},403,headers);
   const token=await makeSession(env,user.id);await audit(env,user.id,"auth.login");
   return json({ok:true,sessionToken:token,user:safeUser(user)},200,headers);
  }
@@ -111,7 +114,7 @@ async function route(request,env){
   const consumed=await env.DB.prepare("UPDATE authorization_codes SET consumed_at=? WHERE code_hash=? AND consumed_at IS NULL AND expires_at>?").bind(new Date().toISOString(),codeHash,new Date().toISOString()).run();
   if(!consumed.meta.changes)return json({error:"Authorization code has already been used."},400,headers);
   const user=await env.DB.prepare("SELECT id,email,full_name,display_name,avatar_key,email_verified_at FROM users WHERE id=? AND status='active'").bind(record.user_id).first();
-  if(!user||!user.email_verified_at)return json({error:"Verified account required."},403,headers);
+  if(!user)return json({error:"The DIMA ONE account is no longer available."},403,headers);
   const token=await makeSession(env,user.id);await audit(env,user.id,"oauth.token_issued",client.client_id);
   return json({access_token:token,token_type:"Bearer",expires_in:SESSION_DAYS*86400,user:safeUser(user)},200,headers);
  }
