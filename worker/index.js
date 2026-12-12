@@ -39,7 +39,7 @@ async function audit(env,userId,event,clientId=null){await env.DB.prepare("INSER
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname,origin=request.headers.get("Origin")||"";
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"dima-one-auth",emailConfigured:!!(env.RESEND_API_KEY&&env.EMAIL_FROM)});
- if(origin!==ALLOWED_ORIGIN && !(request.method==="GET"&&path==="/api/me"&&!origin))return json({error:"Origin not allowed"},403);
+ if(origin!==ALLOWED_ORIGIN && !(request.method==="GET"&&["/api/me","/oauth/introspect"].includes(path)&&!origin))return json({error:"Origin not allowed"},403);
  const headers=origin===ALLOWED_ORIGIN?cors(origin):{};
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method==="POST"&&path==="/api/register"){
@@ -118,7 +118,7 @@ async function route(request,env){
   const token=await makeSession(env,user.id);await audit(env,user.id,"oauth.token_issued",client.client_id);
   return json({access_token:token,token_type:"Bearer",expires_in:SESSION_DAYS*86400,user:safeUser(user)},200,headers);
  }
- if(request.method==="GET"&&path==="/api/me"){
+ if(request.method==="GET"&&(path==="/api/me"||path==="/oauth/introspect")){
   const user=await getUserByToken(request,env);if(!user)return json({error:"Not signed in."},401,headers);
   return json({user:safeUser(user)},200,headers);
  }
