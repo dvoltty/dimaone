@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dvoltty.github.io/dimaone/sitemap.xml
