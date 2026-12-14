@@ -121,5 +121,18 @@ public class MainActivity extends Activity {
         LinearLayout results=column();LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=dp(15);body.addView(results,rp);
         q.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){results.removeAllViews();String query=s.toString().toLowerCase();for(Platform p:platforms)if((p.name+" "+p.description+" "+String.join(" ",p.features)).toLowerCase().contains(query)){TextView item=label(p.icon+"  "+p.name+"  ›",15,WHITE,true);item.setPadding(dp(14),dp(16),dp(14),dp(16));item.setBackground(shape(PANEL,13));LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,-2);ip.bottomMargin=dp(8);results.addView(item,ip);item.setOnClickListener(v->openPlatform(p));}}public void afterTextChanged(Editable e){}});
     }
+    // Native pull-to-refresh gesture: only triggers when the main screen is already at the top.
+    private float pullStartY=0f; private boolean pullTracking=false;
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev){
+        if(ev.getAction()==android.view.MotionEvent.ACTION_DOWN){pullStartY=ev.getY();pullTracking=true;}
+        else if(ev.getAction()==android.view.MotionEvent.ACTION_MOVE && pullTracking){
+            float dy=ev.getY()-pullStartY;
+            if(dy>dp(105) && pullStartY<dp(180)){
+                pullTracking=false; Toast.makeText(this,"Refreshing DIMA ONE…",Toast.LENGTH_SHORT).show();
+                if(root!=null){root.animate().alpha(0.65f).setDuration(90).withEndAction(()->{showHome();root.setAlpha(1f);}).start();} else showHome();
+            }
+        } else if(ev.getAction()==android.view.MotionEvent.ACTION_UP||ev.getAction()==android.view.MotionEvent.ACTION_CANCEL){pullTracking=false;}
+        return super.dispatchTouchEvent(ev);
+    }
     @Override public void onBackPressed(){showHome();}
 }
