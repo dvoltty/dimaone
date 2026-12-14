@@ -1,7 +1,7 @@
 const ITERATIONS = 100000;
 const SESSION_DAYS = 7;
 const REMEMBER_DAYS = 30;
-const ALLOWED_ORIGIN = "https://dvoltty.github.io";
+const ALLOWED_ORIGINS = new Set(["https://dvoltty.github.io","https://boa-hub.github.io","https://appassets.androidplatform.net","http://localhost","https://localhost","capacitor://localhost","ionic://localhost"]);
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const fromB64url = value => Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const randomToken = (n=32) => { const bytes=new Uint8Array(n); crypto.getRandomValues(bytes); return b64url(bytes); };
@@ -21,7 +21,7 @@ async function audit(env,userId,event,clientId=null){await env.DB.prepare("INSER
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname,origin=request.headers.get("Origin")||"";
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"dima-one-auth",emailConfigured:!!(env.RESEND_API_KEY&&env.EMAIL_FROM)});
- if(origin && origin!==ALLOWED_ORIGIN)return json({error:"Origin not allowed"},403);
+ if(origin && !ALLOWED_ORIGINS.has(origin))return json({error:"Origin not allowed"},403);
  // Native Android/iOS clients do not send a browser Origin header. They use JSON and bearer tokens, not ambient cookies.
  const headers=origin?cors(origin):{};
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
@@ -89,4 +89,4 @@ async function route(request,env){
  }
  return json({error:"Not found."},404,headers);
 }
-export default {async fetch(request,env){const origin=request.headers.get("Origin")||"";try{return await route(request,env)}catch(e){console.error("DIMA_ONE_AUTH_ERROR",{name:e?.name||"Error",message:String(e?.message||"Unknown error").slice(0,300),path:new URL(request.url).pathname});return json({error:e.status?e.message:"Authentication service error. Please try again."},e.status||500,origin===ALLOWED_ORIGIN?cors(origin):{})}}};
+export default {async fetch(request,env){const origin=request.headers.get("Origin")||"";try{return await route(request,env)}catch(e){console.error("DIMA_ONE_AUTH_ERROR",{name:e?.name||"Error",message:String(e?.message||"Unknown error").slice(0,300),path:new URL(request.url).pathname});return json({error:e.status?e.message:"Authentication service error. Please try again."},e.status||500,ALLOWED_ORIGINS.has(origin)?cors(origin):{})}}};
