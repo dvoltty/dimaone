@@ -1,5 +1,6 @@
 const ITERATIONS = 100000;
 const SESSION_DAYS = 7;
+const REMEMBER_DAYS = 30;
 const ALLOWED_ORIGIN = "https://dvoltty.github.io";
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const fromB64url = value => Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -13,15 +14,16 @@ const err = (message,status=400) => Object.assign(new Error(message),{status});
 async function readBody(request){const n=Number(request.headers.get("Content-Length")||0);if(n>12000)throw err("Request too large",413);try{return await request.json()}catch{throw err("Invalid JSON request",400)}}
 async function passwordHash(password,salt=randomToken(16)){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(salt),iterations:ITERATIONS,hash:"SHA-256"},key,256);return {salt,hash:hex(bits)}}
 async function verifyPassword(password,user){const candidate=await passwordHash(password,user.password_salt);if(candidate.hash.length!==user.password_hash.length)return false;let diff=0;for(let i=0;i<candidate.hash.length;i++)diff|=candidate.hash.charCodeAt(i)^user.password_hash.charCodeAt(i);return diff===0}
-async function makeSession(env,userId){const token=randomToken(32),expires=new Date(Date.now()+SESSION_DAYS*86400000).toISOString();await env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at,created_at,last_seen_at) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),userId,await hmac(env.SESSION_PEPPER,token),expires,new Date().toISOString(),new Date().toISOString()).run();return token}
+async function makeSession(env,userId,days=SESSION_DAYS){const token=randomToken(32),expires=new Date(Date.now()+days*86400000).toISOString();await env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at,created_at,last_seen_at) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),userId,await hmac(env.SESSION_PEPPER,token),expires,new Date().toISOString(),new Date().toISOString()).run();return token}
 async function getUserByToken(request,env){const header=request.headers.get("Authorization")||"";const token=header.startsWith("Bearer ")?header.slice(7):"";if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.email,u.full_name,u.display_name,u.avatar_key,u.email_verified_at,u.status FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.status='active'").bind(await hmac(env.SESSION_PEPPER,token),new Date().toISOString()).first();return row?{...row,_token:token}:null}
 function safeUser(u){return {id:u.id,email:u.email,name:u.display_name||u.full_name,fullName:u.full_name,avatarKey:u.avatar_key||null,emailVerified:!!u.email_verified_at}}
 async function audit(env,userId,event,clientId=null){await env.DB.prepare("INSERT INTO audit_logs (id,user_id,event,client_id,created_at) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),userId,event,clientId,new Date().toISOString()).run()}
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname,origin=request.headers.get("Origin")||"";
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"dima-one-auth",emailConfigured:!!(env.RESEND_API_KEY&&env.EMAIL_FROM)});
- if(origin!==ALLOWED_ORIGIN && !(request.method==="GET"&&["/api/me","/oauth/introspect"].includes(path)&&!origin))return json({error:"Origin not allowed"},403);
- const headers=origin===ALLOWED_ORIGIN?cors(origin):{};
+ if(origin && origin!==ALLOWED_ORIGIN)return json({error:"Origin not allowed"},403);
+ // Native Android/iOS clients do not send a browser Origin header. They use JSON and bearer tokens, not ambient cookies.
+ const headers=origin?cors(origin):{};
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method==="POST"&&path==="/api/register"){
   const d=await readBody(request),name=String(d.fullName||"").trim(),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
@@ -35,14 +37,14 @@ async function route(request,env){
    await env.DB.prepare("INSERT INTO users (id,email,password_hash,password_salt,full_name,display_name,status,created_at,updated_at) VALUES (?,?,?,?,?,?,'active',?,?)").bind(user.id,email,pw.hash,pw.salt,name,name,new Date().toISOString(),new Date().toISOString()).run();
    user={...user,password_hash:pw.hash,password_salt:pw.salt,status:"active",email_verified_at:null};
   }
-  const token=await makeSession(env,user.id);await audit(env,user.id,"auth.registered");
+  const token=await makeSession(env,user.id,d.rememberMe===true?REMEMBER_DAYS:SESSION_DAYS);await audit(env,user.id,"auth.registered");
   return json({ok:true,sessionToken:token,user:safeUser(user),message:"Your DIMA ONE beta account is ready. Email verification is temporarily disabled; your email address remains unverified."},201,headers);
  }
  if(request.method==="POST"&&path==="/api/login"){
   const d=await readBody(request),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
   const user=await env.DB.prepare("SELECT * FROM users WHERE email=? AND status='active'").bind(email).first();
   if(!user||!(await verifyPassword(password,user)))return json({error:"Invalid email or password."},401,headers);
-  const token=await makeSession(env,user.id);await audit(env,user.id,"auth.login");
+  const token=await makeSession(env,user.id,d.rememberMe===true?REMEMBER_DAYS:SESSION_DAYS);await audit(env,user.id,"auth.login");
   return json({ok:true,sessionToken:token,user:safeUser(user)},200,headers);
  }
  if(request.method==="POST"&&path==="/oauth/authorize"){
@@ -74,7 +76,7 @@ async function route(request,env){
   if(!consumed.meta.changes)return json({error:"Authorization code has already been used."},400,headers);
   const user=await env.DB.prepare("SELECT id,email,full_name,display_name,avatar_key,email_verified_at FROM users WHERE id=? AND status='active'").bind(record.user_id).first();
   if(!user)return json({error:"The DIMA ONE account is no longer available."},403,headers);
-  const token=await makeSession(env,user.id);await audit(env,user.id,"oauth.token_issued",client.client_id);
+  const token=await makeSession(env,user.id,d.rememberMe===true?REMEMBER_DAYS:SESSION_DAYS);await audit(env,user.id,"oauth.token_issued",client.client_id);
   return json({access_token:token,token_type:"Bearer",expires_in:SESSION_DAYS*86400,user:safeUser(user)},200,headers);
  }
  if(request.method==="GET"&&(path==="/api/me"||path==="/oauth/introspect")){
