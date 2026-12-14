@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         TextView status=label("",12,Color.rgb(255,177,130),false);body.addView(status);
         TextView submit=label(signup?"Create account":"Sign in",14,WHITE,true);submit.setGravity(Gravity.CENTER);submit.setPadding(dp(16),dp(15),dp(16),dp(15));submit.setBackground(shape(BLUE,13));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(12);body.addView(submit,bp);
         submit.setOnClickListener(v->{String n=name==null?"":name.getText().toString().trim(),em=email.getText().toString().trim().toLowerCase(java.util.Locale.ROOT),pw=password.getText().toString();
-            if(!em.matches("^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$")){status.setText("Enter a valid email address.");return;}
+            if(!em.matches("^[^\s@]+@[^\s@]+\.[^\s@]+$")){status.setText("Enter a valid email address.");return;}
             if(pw.isEmpty()||(signup&&(n.length()<2||pw.length()<12))){status.setText(signup?"Enter your name and use a password of at least 12 characters.":"Enter your password.");return;}
             submit.setEnabled(false);status.setText("Connecting securely…");
             worker.execute(()->{try{JSONObject data=new JSONObject().put("email",em).put("password",pw);if(signup)data.put("fullName",n);JSONObject result=authRequest(signup?"/api/register":"/api/login",data,null);String token=result.optString("sessionToken");if(token.length()<20)throw new Exception("The account service did not return a valid sign-in session. Please try again.");runOnUiThread(()->{sessionToken=token;prefs.edit().putString("session_token",token).apply();showPlatformDashboard(p);Toast.makeText(this,signup?"Your DIMA account is ready.":"Welcome back.",Toast.LENGTH_LONG).show();});}
