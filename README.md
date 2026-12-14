@@ -41,3 +41,5 @@ The initial portal UI and D1 schema have been committed/created. The authenticat
 
 ## Android app
 The DIMA Network Android app is built by the GitHub Actions workflow `.github/workflows/build-dima-network-apk.yml`. The debug APK is uploaded as the `DIMA-Network-Android-APK` workflow artifact.
+
+APK build trigger check.
