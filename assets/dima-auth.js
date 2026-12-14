@@ -3,6 +3,10 @@ const API="https://dima-one-auth.dvoltty.workers.dev",ONE="https://dvoltty.githu
 const apps=[
  {path:"/-DE-Immaculate-Model-Academy/",id:"academy-web",redirect:"https://dvoltty.github.io/-DE-Immaculate-Model-Academy/",name:"DE’ Immaculate Model Academy"},
  {path:"/dima-students/",id:"dima-students-web",redirect:"https://dvoltty.github.io/dima-students/",name:"DIMA Students"},
+ {path:"/concord-ai-by-dima/",id:"concord-ai-web",redirect:"https://dvoltty.github.io/concord-ai-by-dima/",name:"CONCORD AI"},
+ {path:"/Atlas/",id:"atlas-web",redirect:"https://dvoltty.github.io/Atlas/",name:"ATLAS"},
+ {path:"/dima-groom/",id:"dima-groom-web",redirect:"https://dvoltty.github.io/dima-groom/",name:"DIMA GROOM"},
+ {path:"/dimapay/",id:"dima-pay-web",redirect:"https://dvoltty.github.io/dimapay/",name:"DIMA PAY"},
  {path:"/ripple-by-dima/",id:"ripple-web",redirect:"https://dvoltty.github.io/ripple-by-dima/",name:"RIPPLE by DIMA"},
  {path:"/dima-register/",id:"dima-register-web",redirect:"https://dvoltty.github.io/dima-register/",name:"DIMA REGISTER"},
  {path:"/DIMA-CAMPUS-/",id:"dima-campus-web",redirect:"https://dvoltty.github.io/DIMA-CAMPUS-/",name:"DIMA CAMPUS"},
@@ -10,6 +14,7 @@ const apps=[
 ];
 const app=apps.find(x=>location.pathname.toLowerCase().startsWith(x.path.toLowerCase()));if(!app)return;
 const key="dima_one_app_"+app.id+"_token",persistent=()=>!!localStorage.getItem("dima_one_session");
+document.addEventListener("click",event=>{const trigger=event.target.closest("[data-dima-auth],[data-auth-open]");if(!trigger)return;event.preventDefault();event.stopPropagation();start(trigger.getAttribute("data-dima-auth")||trigger.getAttribute("data-auth-open")||"login").catch(error=>{console.error("DIMA ONE sign-in:",error);alert("Unable to open DIMA ONE sign-in. Please check your connection and try again.");});},true);
 const getToken=()=>localStorage.getItem(key)||sessionStorage.getItem(key)||"";
 function saveToken(t){localStorage.removeItem(key);sessionStorage.removeItem(key);(persistent()?localStorage:sessionStorage).setItem(key,t)}
 function clearToken(){localStorage.removeItem(key);sessionStorage.removeItem(key)}
