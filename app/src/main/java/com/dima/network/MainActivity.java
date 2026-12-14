@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         LinearLayout top=row();top.setPadding(dp(16),dp(12),dp(16),dp(12));top.setBackgroundColor(BG);
         TextView brand=label("DIMA ONE",18,WHITE,true);brand.setGravity(Gravity.CENTER);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView home=label("⌂",24,GOLD,true);home.setGravity(Gravity.CENTER);home.setOnClickListener(v->showHome());top.addView(home,new LinearLayout.LayoutParams(dp(42),dp(42)));root.addView(top);
-        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);body=column();body.setPadding(dp(20),dp(12),dp(20),dp(28));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);body=column();body.setPadding(dp(20),dp(12),dp(20),dp(28));scroll.addView(body);androidx.swiperefreshlayout.widget.SwipeRefreshLayout pull=new androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this);pull.setColorSchemeColors(BLUE,GOLD);pull.addView(scroll);pull.setOnRefreshListener(()->{pull.setRefreshing(false);if(activePlatform==null)showHome();else showPlatformDashboard(activePlatform);});root.addView(pull,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout nav=row();nav.setPadding(dp(8),dp(7),dp(8),dp(7));nav.setBackgroundColor(PANEL);
         String[][] tabs={{"Home","⌂"},{"Explore","▦"},{"Search","⌕"}};
         for(String[] tab:tabs){TextView b=label(tab[1]+"\n"+tab[0],11,WHITE,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(12),dp(7),dp(12),dp(7));nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setOnClickListener(v->{if(tab[0].equals("Home"))showHome();else if(tab[0].equals("Explore"))showHome();else showSearch();});}
