@@ -12,51 +12,6 @@
 <style id="dima-brand-splash-style">#dima-brand-splash{position:fixed;inset:0;z-index:2147483000;background:#07111f;color:#f7f9ff;display:grid;place-items:center;transition:opacity .55s ease,visibility .55s ease;font-family:system-ui,-apple-system,Segoe UI,sans-serif}#dima-brand-splash.dima-done{opacity:0;visibility:hidden;pointer-events:none}#dima-brand-splash .dima-splash-mark{width:68px;height:68px;border-radius:21px;border:1px solid #55779d;display:grid;place-items:center;margin:auto;color:#f5c45e;font-size:30px;font-weight:900;box-shadow:0 0 45px #397fc544}#dima-brand-splash .dima-splash-caption{text-align:center;margin-top:15px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#a9b8cb}#dima-brand-splash .dima-splash-by{text-align:center;margin-top:16px;font-size:12px;letter-spacing:.16em;color:#f5c45e;text-transform:uppercase}#dima-brand-splash .dima-splash-line{height:3px;width:100px;margin:18px auto;background:#233750;overflow:hidden;border-radius:9px}#dima-brand-splash .dima-splash-line:after{content:"";display:block;height:100%;width:45%;background:linear-gradient(90deg,#55a6ff,#f5c45e);animation:dima-splash-load 1s infinite}@keyframes dima-splash-load{to{transform:translateX(240%)}}</style></head><body><header class="top"><a class="brand" href="./"><b>D</b>DIMA<span>ONE</span><small style="display:block;font-size:8px;letter-spacing:.08em;color:#f5c45e;margin-left:8px">DE IMMACULATE MODEL ACADEMY</small></a><div class="topnote">● One identity. Connected platforms.</div><a href="mailto:support@dimaone.com">Help</a></header><main class="layout"><section class="intro"><small>YOUR DIMA IDENTITY</small><h1>Everything DIMA.<br><em>One account.</em></h1><p>A simpler, safer way to access the platforms you use. Create your DIMA ONE account once and move seamlessly across the DIMA ecosystem.</p><div class="apps"><i>C</i><i>G</i><i>D</i><i>R</i><i>+</i><span>One sign-in for your DIMA platforms</span></div><div class="trust">✓ Secure account　 ✓ One profile　 ✓ Connected access</div></section><section class="card"><div class="overline">WELCOME TO DIMA ONE</div><h2 id="heading">Create your account</h2><nav><button id="signupTab" class="selected">Create account</button><button id="loginTab">Sign in</button></nav><div id="notice" role="status" hidden></div><form id="signupForm"><label>Full name<input name="fullName" autocomplete="name" placeholder="Enter your full name" required minlength="2"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input id="signupPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters" required minlength="12"></label><button id="suggestPassword" class="link" type="button">Suggest a strong password</button><label class="terms"><input name="rememberMe" type="checkbox" checked> Remember me on this device</label><label class="terms"><input name="terms" type="checkbox" required> I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</label><button class="primary">Create DIMA ONE account <b>→</b></button></form><form id="loginForm" hidden><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></label><label class="terms"><input name="rememberMe" type="checkbox" checked> Remember me on this device</label><button class="primary">Sign in securely <b>→</b></button><button id="forgot" class="link" type="button">Forgot your password?</button></form><section id="welcomePanel" hidden><div class="otpintro"><div class="mail">✓</div><h3>Your DIMA ONE account is ready</h3><p>Your account is ready. You can now use DIMA ONE to access connected platforms.</p></div><button id="continueBtn" class="primary" type="button">Continue <b>→</b></button></section><div class="secure">♢ Your information is protected with secure authentication.</div></section></main>
 
 <footer>© <span id="year"></span> DIMA ONE <span>Part of the DIMA ecosystem</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></footer><script src="assets/config.js?v=20261212-authfix"></script><script src="assets/app.js?v=beta-20261212"></script><div id="dima-brand-splash" aria-label="Loading, by DIMA"><div><div class="dima-splash-mark">D</div><div class="dima-splash-caption">Welcome to the platform</div><div class="dima-splash-line"></div><div class="dima-splash-by">by DIMA</div></div></div><script>(function(){var s=document.getElementById('dima-brand-splash');if(!s)return;function hide(){s.classList.add('dima-done');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},700)}if(document.readyState==='complete'){setTimeout(hide,650)}else{window.addEventListener('load',function(){setTimeout(hide,650)},{once:true});setTimeout(hide,4500)}})();</script><a href="network.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;background:#1d6db6;color:#fff;padding:12px 17px;border-radius:999px;text-decoration:none;font:700 13px system-ui;box-shadow:0 8px 30px #0005">DIMA Network ↗</a>
-<style id="dima-pull-refresh-style">
-#dima-pull-refresh-indicator{position:fixed;z-index:2147483647;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-150%);opacity:0;pointer-events:none;background:#13233d;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 5px 22px #0003;transition:transform .16s ease,opacity .16s ease;white-space:nowrap}
-#dima-pull-refresh-indicator.dima-visible{transform:translate(-50%,0);opacity:1}
-</style>
-<div id="dima-pull-refresh-indicator" role="status" aria-live="polite">↓ Pull down to refresh</div>
-<script id="dima-pull-refresh-script">
-(function(){
- if(window.__dimaPullRefreshInstalled)return;
- window.__dimaPullRefreshInstalled=true;
- var startY=0,pulling=false,threshold=88,indicator=document.getElementById('dima-pull-refresh-indicator');
- function atTop(){return (window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0)<=0;}
- function editable(el){return !!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable="true"]'));}
- document.addEventListener('touchstart',function(e){
-  if(!e.touches||e.touches.length!==1||!atTop()||editable(e.target))return;
-  startY=e.touches[0].clientY;pulling=false;
- },{passive:true});
- document.addEventListener('touchmove',function(e){
-  if(!startY||!e.touches||e.touches.length!==1||!atTop())return;
-  var delta=e.touches[0].clientY-startY;
-  if(delta>8){
-   pulling=true;
-   if(indicator){indicator.textContent=delta>=threshold?'↻ Release to refresh':'↓ Pull down to refresh';indicator.classList.add('dima-visible');}
-   if(e.cancelable)e.preventDefault();
-  }else if(delta<0){pulling=false;if(indicator)indicator.classList.remove('dima-visible');}
- },{passive:false});
- document.addEventListener('touchend',function(){
-  if(pulling&&startY){
-   if(indicator)indicator.textContent='↻ Refreshing…';
-   if(startY>0){var y=window.__dimaPullDistance||0;}
-   var shouldRefresh=window.__dimaPullReady===true;
-   // The last movement sets readiness; reset after handling.
-   if(shouldRefresh){setTimeout(function(){window.location.reload();},120);}
-   else if(indicator){indicator.classList.remove('dima-visible');}
-  }
-  startY=0;pulling=false;window.__dimaPullReady=false;
- },{passive:true});
- document.addEventListener('touchmove',function(e){
-  if(!startY||!e.touches||e.touches.length!==1||!atTop())return;
-  if(e.touches[0].clientY-startY>=threshold)window.__dimaPullReady=true;
- },{passive:true});
- document.addEventListener('touchcancel',function(){startY=0;pulling=false;window.__dimaPullReady=false;if(indicator)indicator.classList.remove('dima-visible');},{passive:true});
-})();
-</script>
-
-
 <!-- DIMA Android app download panel -->
 <style id="dima-app-download-style">
 .dima-app-download{max-width:1120px;margin:28px auto;padding:24px;border-radius:20px;background:linear-gradient(120deg,#0b1d3a,#174b78);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:22px;box-shadow:0 14px 36px #071d3426}
