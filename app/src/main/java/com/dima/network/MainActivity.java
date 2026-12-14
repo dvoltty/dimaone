@@ -154,14 +154,6 @@ public class MainActivity extends Activity {
         TextView back=label("← All DIMA platforms",12,GOLD,true);back.setGravity(Gravity.CENTER);back.setPadding(0,dp(10),0,dp(12));body.addView(back);back.setOnClickListener(v->showHome());
     }
     private void openFeature(Platform p,String feature){
-        TextView icon=label(p.icon,38,GOLD,true);icon.setGravity(Gravity.CENTER);icon.setBackground(shape(PANEL,20));body.addView(icon,new LinearLayout.LayoutParams(dp(76),dp(76)));
-        TextView title=label(p.name,27,WHITE,true);title.setPadding(0,dp(17),0,dp(7));body.addView(title);
-        TextView desc=label(p.description,14,MUTED,false);desc.setLineSpacing(dp(3),1f);desc.setPadding(0,0,0,dp(20));body.addView(desc);
-        TextView section=label("NATIVE WORKSPACE",10,GOLD,true);section.setPadding(0,dp(6),0,dp(12));body.addView(section);
-        for(String feature:p.features){LinearLayout card=column();card.setPadding(dp(15),dp(14),dp(15),dp(14));card.setBackground(shape(PANEL,14));TextView name=label("›  "+feature,14,WHITE,true);card.addView(name);TextView note=label("Open this section inside DIMA ONE",11,MUTED,false);note.setPadding(dp(20),dp(5),0,0);card.addView(note);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(9);body.addView(card,lp);card.setOnClickListener(v->openFeature(p,feature));}
-        TextView back=label("←  All DIMA services",12,GOLD,true);back.setGravity(Gravity.CENTER);back.setPadding(0,dp(20),0,dp(12));body.addView(back);back.setOnClickListener(v->showHome());
-    }
-    private void openFeature(Platform p,String feature){
         shell(feature);
         TextView eyebrow=label(p.name.toUpperCase(),10,GOLD,true);body.addView(eyebrow);
         TextView title=label(feature,27,WHITE,true);title.setPadding(0,dp(12),0,dp(8));body.addView(title);
