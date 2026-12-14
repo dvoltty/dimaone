@@ -9,7 +9,7 @@ android {
         minSdk 23
         targetSdk 35
         versionCode 3
-        versionName '3.0'
+        versionName '3.0.1'
     }
 }
 dependencies { implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0' }
