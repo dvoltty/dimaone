@@ -37,3 +37,7 @@ The initial portal UI and D1 schema have been committed/created. The authenticat
 - Updated the DIMA ONE frontend to retain the session token in same-origin session storage and return to connected apps after authentication.
 - Email sending is not yet active: the Worker requires a Resend sending API key and a verified sender address as Worker secrets/variables (`RESEND_API_KEY` and `EMAIL_FROM`). No Resend API keys or verified sending domains are currently present in the connected Resend account.
 - Do not consider public registration production-ready until the sending domain is verified, the secrets are configured, and end-to-end email verification is tested.
+
+
+## Android app
+The DIMA Network Android app is built by the GitHub Actions workflow `.github/workflows/build-dima-network-apk.yml`. The debug APK is uploaded as the `DIMA-Network-Android-APK` workflow artifact.
