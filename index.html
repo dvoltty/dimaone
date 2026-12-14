@@ -69,4 +69,31 @@
 })();
 </script>
 
+
+<!-- DIMA Android app download panel -->
+<style id="dima-app-download-style">
+.dima-app-download{max-width:1120px;margin:28px auto;padding:24px;border-radius:20px;background:linear-gradient(120deg,#0b1d3a,#174b78);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:22px;box-shadow:0 14px 36px #071d3426}
+.dima-app-download .dima-app-copy{min-width:0}.dima-app-download .dima-app-kicker{font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#9bd9f4}
+.dima-app-download h2{font-size:clamp(20px,3vw,27px);margin:7px 0}.dima-app-download p{margin:5px 0;color:#d5e5f3;font-size:13px;line-height:1.65}
+.dima-app-download .dima-app-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dima-app-download a{display:inline-block;padding:12px 17px;border-radius:11px;background:#f4c75e;color:#122744;font-weight:900;text-decoration:none;white-space:nowrap}
+.dima-app-download .dima-app-ios{font-size:12px;color:#d5e5f3}
+@media(max-width:650px){.dima-app-download{margin:16px 12px;padding:19px;display:block}.dima-app-download .dima-app-actions{margin-top:14px}.dima-app-download a{width:100%;text-align:center;white-space:normal}}
+</style>
+<script id="dima-app-download-script">
+(function(){
+ function mount(){
+  var old=document.querySelector('.academy-install-cta,.atlas-install-cta,.dima-app-download');
+  if(old)old.remove();
+  var box=document.createElement('section');
+  box.className='dima-app-download';
+  box.setAttribute('aria-label','Download the Android app');
+  box.innerHTML='<div class="dima-app-copy"><div class="dima-app-kicker">Take it with you</div><h2>Get the DIMA ONE Android app</h2><p>Access your connected DIMA services with the DIMA ONE Android app. Download the latest Android installer directly from the official project release.</p><p class="dima-app-ios">iPhone and iPad: an iOS app installer is not available from this Android APK.</p></div><div class="dima-app-actions"><a href="https://github.com/dvoltty/dimaone/releases/latest/download/DIMA-ONE.apk" download>Download latest APK</a></div>';
+  var main=document.querySelector('main')||document.body;
+  main.insertBefore(box,main.firstChild);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+
 </body></html>
