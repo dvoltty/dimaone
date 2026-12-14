@@ -77,7 +77,7 @@ async function route(request,env){
   const user=await env.DB.prepare("SELECT id,email,full_name,display_name,avatar_key,email_verified_at FROM users WHERE id=? AND status='active'").bind(record.user_id).first();
   if(!user)return json({error:"The DIMA ONE account is no longer available."},403,headers);
   const token=await makeSession(env,user.id,d.rememberMe===true?REMEMBER_DAYS:SESSION_DAYS);await audit(env,user.id,"oauth.token_issued",client.client_id);
-  return json({access_token:token,token_type:"Bearer",expires_in:SESSION_DAYS*86400,user:safeUser(user)},200,headers);
+  return json({access_token:token,token_type:"Bearer",expires_in:(d.rememberMe===true?REMEMBER_DAYS:SESSION_DAYS)*86400,user:safeUser(user)},200,headers);
  }
  if(request.method==="GET"&&(path==="/api/me"||path==="/oauth/introspect")){
   const user=await getUserByToken(request,env);if(!user)return json({error:"Not signed in."},401,headers);
