@@ -15,20 +15,33 @@ import android.text.TextWatcher;
 import android.animation.ObjectAnimator;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
+import org.json.JSONObject;
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import android.content.SharedPreferences;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity {
+    private static final String AUTH_API="https://dima-one-auth.dvoltty.workers.dev";
     private static final int BG=Color.rgb(7,17,31), PANEL=Color.rgb(16,30,49), LINE=Color.rgb(35,55,81), GOLD=Color.rgb(245,196,94), BLUE=Color.rgb(85,166,255), WHITE=Color.rgb(246,248,252), MUTED=Color.rgb(159,176,199);
     private LinearLayout list,root,body;
     private EditText search;
     private final Handler handler=new Handler();
+    private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private SharedPreferences prefs;
+    private String sessionToken="";
+    private Platform activePlatform;
     private final List<Platform> platforms=new ArrayList<>();
     private static class Platform {
         String name,description,icon;String[] features;
         Platform(String n,String d,String i,String[] f){name=n;description=d;icon=i;features=f;}
     }
-    @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);loadPlatforms();showSplash();}
+    @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);prefs=getSharedPreferences("dimaone_identity",MODE_PRIVATE);sessionToken=prefs.getString("session_token","");loadPlatforms();showSplash();}
     private int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
     private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),LINE);return d;}
     private TextView label(String value,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
@@ -96,7 +109,51 @@ public class MainActivity extends Activity {
         if(shown==0)list.addView(label("No service matches your search.",13,MUTED,false));
     }
     private void openPlatform(Platform p){
-        shell(p.name);
+        activePlatform=p;
+        if(sessionToken.isEmpty()){showPlatformAuth(p,false);return;}
+        showPlatformDashboard(p);
+    }
+    private void showPlatformAuth(Platform p,boolean signup){
+        activePlatform=p;shell(p.name);
+        TextView icon=label(p.icon,36,GOLD,true);icon.setGravity(Gravity.CENTER);icon.setBackground(shape(PANEL,18));body.addView(icon,new LinearLayout.LayoutParams(dp(72),dp(72)));
+        TextView title=label(signup?"Create your DIMA account":"Sign in to continue",25,WHITE,true);title.setPadding(0,dp(17),0,dp(7));body.addView(title);
+        TextView subtitle=label("Sign in or create one secure DIMA ONE account to open your "+p.name+" dashboard. Authentication stays inside this app.",13,MUTED,false);subtitle.setPadding(0,0,0,dp(18));body.addView(subtitle);
+        EditText name=signup?new EditText(this):null;
+        if(name!=null){name.setSingleLine(true);name.setHint("Full name");name.setTextColor(WHITE);name.setHintTextColor(MUTED);name.setPadding(dp(14),dp(13),dp(14),dp(13));name.setBackground(shape(PANEL,12));body.addView(name,new LinearLayout.LayoutParams(-1,dp(52)));addSpace(body,10);}
+        EditText email=new EditText(this);email.setSingleLine(true);email.setHint("Email address");email.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);email.setTextColor(WHITE);email.setHintTextColor(MUTED);email.setPadding(dp(14),dp(13),dp(14),dp(13));email.setBackground(shape(PANEL,12));body.addView(email,new LinearLayout.LayoutParams(-1,dp(52)));addSpace(body,10);
+        EditText password=new EditText(this);password.setSingleLine(true);password.setHint("Password");password.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);password.setTextColor(WHITE);password.setHintTextColor(MUTED);password.setPadding(dp(14),dp(13),dp(14),dp(13));password.setBackground(shape(PANEL,12));body.addView(password,new LinearLayout.LayoutParams(-1,dp(52)));addSpace(body,12);
+        TextView status=label("",12,Color.rgb(255,177,130),false);body.addView(status);
+        TextView submit=label(signup?"Create account":"Sign in",14,WHITE,true);submit.setGravity(Gravity.CENTER);submit.setPadding(dp(16),dp(15),dp(16),dp(15));submit.setBackground(shape(BLUE,13));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(12);body.addView(submit,bp);
+        submit.setOnClickListener(v->{String n=name==null?"":name.getText().toString().trim(),em=email.getText().toString().trim().toLowerCase(java.util.Locale.ROOT),pw=password.getText().toString();
+            if(!em.matches("^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$")){status.setText("Enter a valid email address.");return;}
+            if(pw.isEmpty()||(signup&&(n.length()<2||pw.length()<12))){status.setText(signup?"Enter your name and use a password of at least 12 characters.":"Enter your password.");return;}
+            submit.setEnabled(false);status.setText("Connecting securely…");
+            worker.execute(()->{try{JSONObject data=new JSONObject().put("email",em).put("password",pw);if(signup)data.put("fullName",n);JSONObject result=authRequest(signup?"/api/register":"/api/login",data,null);String token=result.optString("sessionToken");if(token.length()<20)throw new Exception("The account service did not return a valid sign-in session. Please try again.");runOnUiThread(()->{sessionToken=token;prefs.edit().putString("session_token",token).apply();showPlatformDashboard(p);Toast.makeText(this,signup?"Your DIMA account is ready.":"Welcome back.",Toast.LENGTH_LONG).show();});}
+            catch(Exception e){String message=e.getMessage()==null?"We couldn't reach the sign-in service. Check your connection and try again.":e.getMessage();runOnUiThread(()->{status.setText(message);submit.setEnabled(true);});}});
+        });
+        TextView toggle=label(signup?"Already have an account? Sign in":"New to DIMA? Create an account",12,BLUE,true);toggle.setGravity(Gravity.CENTER);toggle.setPadding(0,dp(18),0,dp(16));body.addView(toggle);toggle.setOnClickListener(v->showPlatformAuth(p,!signup));
+        TextView back=label("← Back to all platforms",12,GOLD,true);back.setGravity(Gravity.CENTER);body.addView(back);back.setOnClickListener(v->showHome());
+    }
+    private void addSpace(LinearLayout parent,int h){View spacer=new View(this);parent.addView(spacer,new LinearLayout.LayoutParams(1,dp(h)));}
+    private JSONObject authRequest(String path,JSONObject payload,String bearer)throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(AUTH_API+path).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(30000);c.setDoOutput(true);c.setUseCaches(false);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");if(bearer!=null)c.setRequestProperty("Authorization","Bearer "+bearer);
+        try(OutputStream out=c.getOutputStream()){out.write(payload.toString().getBytes(StandardCharsets.UTF_8));}
+        int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){try{byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);}finally{in.close();}}
+        String raw=out.toString("UTF-8");c.disconnect();JSONObject result;try{result=raw.trim().isEmpty()?new JSONObject():new JSONObject(raw);}catch(Exception ex){throw new Exception("The account service returned an invalid response. Please try again.");}
+        if(code<200||code>=300){String detail=result.optString("error",result.optString("message",""));if(detail.isEmpty())detail="Sign-in failed (HTTP "+code+").";throw new Exception(detail);}return result;
+    }
+    private void showPlatformDashboard(Platform p){
+        activePlatform=p;shell(p.name);
+        LinearLayout banner=column();banner.setPadding(dp(18),dp(18),dp(18),dp(18));banner.setBackground(shape(PANEL,18));
+        banner.addView(label("SIGNED IN · DIMA ONE",10,GOLD,true));
+        TextView title=label(p.name+" dashboard",25,WHITE,true);title.setPadding(0,dp(10),0,dp(7));banner.addView(title);
+        banner.addView(label("Your secure DIMA identity is active. Choose a workspace section below.",13,MUTED,false));body.addView(banner);
+        TextView section=label("YOUR WORKSPACE",10,GOLD,true);section.setPadding(0,dp(22),0,dp(12));body.addView(section);
+        for(String feature:p.features){LinearLayout card=column();card.setPadding(dp(15),dp(14),dp(15),dp(14));card.setBackground(shape(PANEL,14));card.addView(label("›  "+feature,14,WHITE,true));card.addView(label("Open this section inside DIMA ONE",11,MUTED,false));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(9);body.addView(card,lp);card.setOnClickListener(v->openFeature(p,feature));}
+        TextView signout=label("Sign out of DIMA ONE",12,Color.rgb(255,150,150),true);signout.setGravity(Gravity.CENTER);signout.setPadding(0,dp(20),0,dp(12));body.addView(signout);signout.setOnClickListener(v->{sessionToken="";prefs.edit().remove("session_token").apply();showPlatformAuth(p,false);});
+        TextView back=label("← All DIMA platforms",12,GOLD,true);back.setGravity(Gravity.CENTER);back.setPadding(0,dp(10),0,dp(12));body.addView(back);back.setOnClickListener(v->showHome());
+    }
+    private void openFeature(Platform p,String feature){
         TextView icon=label(p.icon,38,GOLD,true);icon.setGravity(Gravity.CENTER);icon.setBackground(shape(PANEL,20));body.addView(icon,new LinearLayout.LayoutParams(dp(76),dp(76)));
         TextView title=label(p.name,27,WHITE,true);title.setPadding(0,dp(17),0,dp(7));body.addView(title);
         TextView desc=label(p.description,14,MUTED,false);desc.setLineSpacing(dp(3),1f);desc.setPadding(0,0,0,dp(20));body.addView(desc);
