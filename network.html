@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f"><meta name="description" content="One home for the DIMA digital ecosystem. Explore DIMA platforms for learning, creativity, AI, payments and more.">
+<title>DIMA Network — All Your DIMA Platforms</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--line:#233751;--muted:#9fb0c7;--blue:#55a6ff;--gold:#f5c45e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#16365b 0,transparent 38%),radial-gradient(ellipse at 90% 20%,#34264e 0,transparent 28%),var(--bg);color:#f6f8fc;font:16px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+.splash{position:fixed;inset:0;z-index:20;background:#07111f;display:grid;place-items:center;transition:opacity .6s,visibility .6s}.splash.hide{opacity:0;visibility:hidden}.splash-inner{text-align:center}.mark{width:76px;height:76px;margin:auto;border:1px solid #54759c;border-radius:24px;display:grid;place-items:center;font-size:32px;font-weight:900;color:var(--gold);box-shadow:0 0 55px #397fc555}.splash small{display:block;margin-top:16px;color:#9fb0c7;letter-spacing:.28em;text-transform:uppercase}.loader{height:3px;width:120px;background:#20344d;margin:20px auto;overflow:hidden;border-radius:9px}.loader:after{content:"";display:block;width:45%;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));animation:load 1.1s infinite}@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
+header{max-width:1180px;margin:auto;padding:28px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.04em}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#1e6dc2,#17243a);display:grid;place-items:center;color:var(--gold);font-weight:900}.by{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+main{max-width:1180px;margin:auto;padding:50px 24px 80px}.hero{max-width:760px;margin-bottom:36px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.055em;margin:14px 0}.hero p{color:var(--muted);font-size:18px;max-width:620px}.search{width:100%;max-width:500px;padding:15px 17px;border:1px solid var(--line);border-radius:14px;background:#0c1929;color:white;font:inherit;outline:none}.search:focus{border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px;margin-top:24px}.card{min-height:190px;background:linear-gradient(145deg,#13243a,#0d1929);border:1px solid var(--line);border-radius:19px;padding:21px;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-4px);border-color:#5796d2}.icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#1c3552;font-size:21px}.card h2{font-size:19px;margin:15px 0 6px}.card p{font-size:14px;color:var(--muted);margin:0 0 18px}.card a{margin-top:auto;color:#8fc6ff;text-decoration:none;font-weight:750}.card a:hover{color:var(--gold)}.soon{margin-top:auto;color:#d9b96f;font-size:13px;font-weight:750}.footer{border-top:1px solid var(--line);padding:25px 24px;text-align:center;color:#8295ad;font-size:13px}
+@media(max-width:600px){header{padding:20px 18px}main{padding:36px 18px 60px}.hero p{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><div class="splash-inner"><div class="mark">D</div><small>Connecting the DIMA ecosystem</small><div class="loader"></div><div class="by">by DIMA</div></div></div>
+<header><div class="brand"><div class="brandmark">D</div><div>DIMA NETWORK<div class="by">One ecosystem · many possibilities</div></div></div><div class="by">Official platform directory</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Welcome to DIMA</div><h1>Everything DIMA.<br><span style="color:var(--blue)">One place.</span></h1><p>Discover the digital platforms built across the DIMA ecosystem — for learning, research, creativity, intelligent assistance, identity and payments.</p><input class="search" id="search" type="search" placeholder="Search DIMA platforms..." aria-label="Search platforms"></section>
+<section class="grid" id="grid">
+<article class="card" data-search="academy school jamb waec neco cbt"><div class="icon">🎓</div><h2>DE’ Immaculate Model Academy</h2><p>School learning, admissions, examination preparation and CBT resources.</p><a href="https://dvoltty.github.io/-DE-Immaculate-Model-Academy/">Visit platform ↗</a></article>
+<article class="card" data-search="students community education tutors resources"><div class="icon">👥</div><h2>DIMA Students</h2><p>A student community for learning resources, tutors, networking and entrepreneurship.</p><span class="soon">Platform link to be published</span></article>
+<article class="card" data-search="ripple creative media branding marketing"><div class="icon">✦</div><h2>RIPPLE by DIMA</h2><p>Creative media, branding, social content and digital promotion services.</p><a href="https://dvoltty.github.io/ripple-by-dima/">Visit platform ↗</a></article>
+<article class="card" data-search="concord ai assistant education"><div class="icon">✧</div><h2>CONCORD AI</h2><p>An intelligent assistant for learning, explanations and examination preparation.</p><a href="https://dvoltty.github.io/concord-ai-by-dima/">Visit platform ↗</a></article>
+<article class="card" data-search="register examination cbt tests assignments"><div class="icon">📝</div><h2>DIMA Register</h2><p>Online examinations, CBT practice, assessments and academic progress.</p><a href="https://dvoltty.github.io/dima-register/">Visit platform ↗</a></article>
+<article class="card" data-search="groom learning collaboration schools tutors"><div class="icon">🌱</div><h2>DIMA GROOM</h2><p>A learning and collaboration space for students, teachers, tutors and schools.</p><a href="https://dvoltty.github.io/dima-groom/">Visit platform ↗</a></article>
+<article class="card" data-search="campus community video learning university"><div class="icon">🏛️</div><h2>DIMA Campus</h2><p>A digital community for students, universities, tutors and young entrepreneurs.</p><a href="https://dvoltty.github.io/DIMA-CAMPUS-/">Visit platform ↗</a></article>
+<article class="card" data-search="trees links bio creator profile"><div class="icon">🔗</div><h2>DIMA Trees</h2><p>Smart link-in-bio pages for creators, businesses and brands.</p><a href="https://dvoltty.github.io/dimatr.ee/">Visit platform ↗</a></article>
+<article class="card" data-search="dima one identity login account"><div class="icon">🛡️</div><h2>DIMA ONE</h2><p>The central identity and account access service for connected DIMA apps.</p><a href="https://dvoltty.github.io/dimaone/">Visit platform ↗</a></article>
+<article class="card" data-search="atlas academic search research articles"><div class="icon">⌕</div><h2>ATLAS</h2><p>Academic search and student resources for discovering research and learning materials.</p><a href="https://dvoltty.github.io/Atlas/">Visit platform ↗</a></article>
+<article class="card" data-search="pay payments gateway merchants transactions"><div class="icon">₦</div><h2>DIMA Pay</h2><p>Payment gateway tools and merchant services for digital businesses.</p><a href="https://dvoltty.github.io/dimapay/">Visit platform ↗</a></article>
+</section>
+</main>
+<footer>DIMA Network · A connected digital ecosystem <span style="color:#f5c45e">— by DIMA</span></footer>
+<script>
+const splash=document.getElementById('splash');window.addEventListener('load',()=>setTimeout(()=>splash.classList.add('hide'),650));document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.hidden=!c.dataset.search.includes(q)||!c.textContent.toLowerCase().includes(q)&&!c.dataset.search.includes(q));});
+</script>
+</body></html>
